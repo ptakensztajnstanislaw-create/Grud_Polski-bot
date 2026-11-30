@@ -44,7 +44,8 @@ class TicketModal(discord.ui.Modal):
         await interaction.response.send_message(f"Utworzono Twój ticket: {channel.mention}", ephemeral=True)
 
         embed = discord.Embed(title=f"🎫 Nowy Ticket - {self.kategoria}", color=discord.Color.blurple())
-        embed.add_field(name="Użytkownik", value=user.mention, inline=False) embed.add_field(name="Kategoria", value=self.kategoria, inline=False)
+        embed.add_field(name="Użytkownik", value=user.mention, inline=False)
+        embed.add_field(name="Kategoria", value=self.kategoria, inline=False)
         embed.add_field(name="Problem / Opis", value=self.problem.value, inline=False)
         embed.set_footer(text=f"ID: {user.id}")
         await channel.send(f"{user.mention}", embed=embed, view=CloseView())
@@ -74,7 +75,8 @@ class TicketView(discord.ui.View):
 
 class CloseView(discord.ui.View):
     def __init__(self):
-        super().__init__(timeout=None) self.add_item(TicketSelect())
+        super().__init__(timeout=None)
+        self.add_item(TicketSelect())
 
 class CloseView(discord.ui.View):
     def __init__(self):
