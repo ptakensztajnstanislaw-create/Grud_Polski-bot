@@ -19,7 +19,7 @@ intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 @bot.event
 async def on_member_join(member):
-    channel = discord.utils.get(member.guild.text_channels, name="powitania")
+    channel = discord.utils.get(member.guild.text_channels, name="powitalnia")
     if channel:
         embed = discord.Embed(title=f"Witaj na serwerze, {member.name}! 👋", description=f"Cześć {member.mention}!\n\nCieszymy się, że do nas dołączyłeś!\nJesteś naszym **{member.guild.member_count}** członkiem!", color=discord.Color.green())
         embed.set_thumbnail(url=member.display_avatar.url)
