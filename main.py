@@ -112,9 +112,6 @@ class CloseView(discord.ui.View):
                 pass
             self.add_item(TicketSelect())
 
-class CloseView(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
     @discord.ui.button(label="🔒 Zamknij Ticket", style=discord.ButtonStyle.red, custom_id="zamknij_ticket")
     async def zamknij(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_message("Zamykanie ticketa za 3 sekundy...")
