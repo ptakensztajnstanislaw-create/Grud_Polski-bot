@@ -17,6 +17,14 @@ intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
+@bot.event
+async def on_member_join(member):
+    channel = discord.utils.get(member.guild.text_channels, name="powitania")
+    if channel:
+        embed = discord.Embed(title=f"Witaj na serwerze, {member.name}! 👋", description=f"Cześć {member.mention}!\n\nCieszymy się, że do nas dołączyłeś!\nJesteś naszym **{member.guild.member_count}** członkiem!", color=discord.Color.green())
+        embed.set_thumbnail(url=member.display_avatar.url)
+        embed.set_footer(text="Miłego pobytu!")
+        await channel.send(embed=embed)
 
 # --- MODAL DO WPISANIA PROBLEMU ---
 class TicketModal(discord.ui.Modal):
