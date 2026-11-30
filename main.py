@@ -84,6 +84,32 @@ class TicketView(discord.ui.View):
 class CloseView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
+        self.claimed_by = None
+        
+        @discord.ui.button(label="✅ Przyjmij Ticket", style=discord.ButtonStyle.success, custom_id="claim_ticket")
+        async def claim_ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
+        # Sprawdź czy to admin
+        if not interaction.user.guild_permissions.manage_messages:
+            await interaction.response.send_message("❌ Tylko admin może przyjąć ticket!", ephemeral=True)
+            return
+
+        if self.claimed_by is not None:
+            await interaction.response.send_message(f"❌ Ten ticket już przyjął {self.claimed_by.mention}!", ephemeral=True)
+            return
+
+        self.claimed_by = interaction.user
+        button.label = f"Przyjęty przez {interaction.user.name}"
+        button.disabled = True
+        button.style = discord.ButtonStyle.secondary
+
+        await interaction.response.send_message(f"✅ Ticket przyjęty przez {interaction.user.mention}! Zajmie się Twoją sprawą.", ephemeral=False)
+        await interaction.message.edit(view=self)
+
+        # Opcjonalnie zmień nazwę kanału
+        try:
+            await interaction.channel.edit(name=f"✅-{interaction.channel.name}")
+        except:
+            pass
         self.add_item(TicketSelect())
 
 class CloseView(discord.ui.View):
