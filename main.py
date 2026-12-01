@@ -20,38 +20,17 @@ intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 
-bot = commands.Bot(command_prefix="!", intents=intents)
-
-class TicketView(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
-
-    @discord.ui.button(label="🎫 Utworz Ticket", style=discord.ButtonStyle.blurple, custom_id="utworz_ticket")
-    async def utworz_ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
-        guild = interaction.guild
-        user = interaction.user
-        for channel in guild.channels:
-            if channel.name == f"ticket-{user.name.lower()}":
-                await interaction.response.send_message(f"Masz już otwarty ticket: {channel.mention}", ephemeral=True)
-                return
-        overwrites = {
-            guild.default_role: discord.PermissionOverwrite(view_channel=False),
-            user: discord.PermissionOverwrite(view_channel=True, send_messages=True),
-            guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True)
-        }
-        channel = await guild.create_text_channel(f"ticket-{user.name}", overwrites=overwrites)
-        await interaction.response.send_message(f"Utworzono Twój ticket: {channel.mention}", ephemeral=True)
-
-        embed = discord.Embed(title="🎫 Nowy Ticket", description=f"{user.mention} utworzyl ticket.\nOpisz swoją sprawę, administracja wkrótce odpowie.", color=discord.Color.orange())
-        await channel.send(f"{user.mention}", embed=embed, view=TicketControlView())class TicketModal(discord.ui.Modal, title="Opisz sytuacje"):
-    opis = discord.ui.TextInput(label="Opisz swoja sytuacje", style=discord.TextStyle.paragraph, placeholder="Napisz co sie stalo, jak najdokladniej...", required=True, max_length=1000)
-    async def on_submit(self, interaction: discord.Interaction):
+bot = commands.Bot(command_prefix="!", intents=intents)        
+        
+class TicketModal(discord.ui.Modal, title="Opisz sytuacje"):
+opis = discord.ui.TextInput(label="Opisz swoja sytuacje", style=discord.TextStyle.paragraph, placeholder="Napisz co sie stalo, jak najdokladniej...", required=True, max_length=1000)
+async def on_submit(self, interaction: discord.Interaction):
         kategoria = self.kategoria
         guild = interaction.guild
         overwrites = {
-            guild.default_role: discord.PermissionOverwrite(read_messages=False),
-            interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True),
-            guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)
+        guild.default_role: discord.PermissionOverwrite(read_messages=False),
+        interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True),
+        guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)
         }
         channel = await guild.create_text_channel(name=f"ticket-{interaction.user.name}", overwrites=overwrites)
         embed = discord.Embed(title="Nowy Ticket", description=f"**Kategoria:** {kategoria}\n**Autor:** {interaction.user.mention}\n\n**Opis:**\n{self.opis.value}", color=discord.Color.blue())
