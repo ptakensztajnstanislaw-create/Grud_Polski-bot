@@ -36,7 +36,7 @@ class TicketModal(discord.ui.Modal, title="Opisz sytuacje"):
         channel = await guild.create_text_channel(name=f"ticket-{interaction.user.name}", overwrites=overwrites)
         embed = discord.Embed(title="Nowy ticket", description=self.opis.value)
         await channel.send(f"{interaction.user.mention}", embed=embed, view=TicketButtons())
-       class TicketButtons(discord.ui.View):
+class TicketButtons(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
