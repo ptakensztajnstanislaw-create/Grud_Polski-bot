@@ -35,7 +35,20 @@ class TicketModal(discord.ui.Modal, title="Opisz sytuacje"):
         }
         channel = await guild.create_text_channel(name=f"ticket-{interaction.user.name}", overwrites=overwrites)
         embed = discord.Embed(title="Nowy ticket", description=self.opis.value)
-        await channel.send(f"{interaction.user.mention}", embed=embed)
+        await channel.send(f"{interaction.user.mention}", embed=embed, view=TicketButtons())
+       class TicketButtons(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="Przyjmij", style=discord.ButtonStyle.green, emoji="✅")
+    async def przyjmij(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_message(f"Ticket przejety przez {interaction.user.mention}", ephemeral=False)
+
+    @discord.ui.button(label="Zamknij", style=discord.ButtonStyle.red, emoji="🔒")
+    async def zamknij(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_message("Zamykam ticket za 5 sekund...")
+        await asyncio.sleep(5)
+        await interaction.channel.delete()
         await interaction.response.send_message("Ticket utworzony!", ephemeral=True)
 class TicketSelect(discord.ui.Select):
     def __init__(self):
