@@ -43,7 +43,42 @@ class TicketView(discord.ui.View):
         await interaction.response.send_message(f"Utworzono Twój ticket: {channel.mention}", ephemeral=True)
 
         embed = discord.Embed(title="🎫 Nowy Ticket", description=f"{user.mention} utworzyl ticket.\nOpisz swoją sprawę, administracja wkrótce odpowie.", color=discord.Color.orange())
-        await channel.send(f"{user.mention}", embed=embed, view=TicketControlView())
+        await channel.send(f"{user.mention}", embed=embed, view=TicketControlView())class TicketModal(discord.ui.Modal, title="Opisz sytuacje"):
+    opis = discord.ui.TextInput(label="Opisz swoja sytuacje", style=discord.TextStyle.paragraph, placeholder="Napisz co sie stalo, jak najdokladniej...", required=True, max_length=1000)
+    async def on_submit(self, interaction: discord.Interaction):
+        kategoria = self.kategoria
+        guild = interaction.guild
+        overwrites = {
+            guild.default_role: discord.PermissionOverwrite(read_messages=False),
+            interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True),
+            guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)
+        }
+        channel = await guild.create_text_channel(name=f"ticket-{interaction.user.name}", overwrites=overwrites)
+        embed = discord.Embed(title="Nowy Ticket", description=f"**Kategoria:** {kategoria}\n**Autor:** {interaction.user.mention}\n\n**Opis:**\n{self.opis.value}", color=discord.Color.blue())
+        await channel.send(f"{interaction.user.mention}", embed=embed, view=TicketControlView())
+        await interaction.response.send_message(f"Ticket utworzony: {channel.mention}", ephemeral=True)
+
+class TicketSelect(discord.ui.Select):
+    def __init__(self):
+        options = [
+            discord.SelectOption(label="Pytania do Administracji", description="Masz pytanie do administracji?", emoji="❓"),
+            discord.SelectOption(label="Pytanie o wspolprace", description="Chcesz podjac wspolprace?", emoji="🤝"),
+            discord.SelectOption(label="Zglos blad", description="Znalazles blad na serwerze?", emoji="🐛"),
+            discord.SelectOption(label="Zglos gracza", description="Zglos gracza lamiacego regulamin", emoji="🚨"),
+            discord.SelectOption(label="Rekrutacja na administratora", description="Chcesz zostac administratorem?", emoji="🛡️"),
+            discord.SelectOption(label="Rekrutacja do krolestwa", description="Chcesz dolaczyc do krolestwa?", emoji="👑"),discord.SelectOption(label="Prosba o sojusz/wsparcie", description="Sojusz lub wsparcie", emoji="🤝"),
+            discord.SelectOption(label="Inne", description="Inna sprawa", emoji="📦"),
+        ]
+        super().__init__(placeholder="Wybierz kategorie ticketa...", options=options, custom_id="ticket_select")
+    async def callback(self, interaction: discord.Interaction):
+        modal = TicketModal()
+        modal.kategoria = self.values[0]
+        await interaction.response.send_modal(modal)
+
+class TicketView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.add_item(TicketSelect())
 
 class TicketControlView(discord.ui.View):
     def __init__(self):
