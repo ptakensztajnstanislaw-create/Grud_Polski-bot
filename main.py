@@ -1,3 +1,22 @@
+from flask import Flask
+from threading import Thread
+import os
+
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot dziala!"
+
+def run_web():
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 10000)))
+
+Thread(target=run_web, daemon=True).start()
+
+import discord
+from discord.ext import commands
+from discord import app_commands
+import asyncio
 import discord
 from discord.ext import commands
 import os
@@ -12,7 +31,7 @@ def home():
     return "Bot dziala!"
 
 def run():
-    app.run(host='0.0.0.0', port=8080)
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT, 10000)))
 
 Thread(target=run).start()
 
