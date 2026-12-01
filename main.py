@@ -49,8 +49,8 @@ class TicketControlView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-@discord.ui.button(label="✅ Przyjmij Ticket", style=discord.ButtonStyle.green, custom_id="przyjmij_ticket")
-    async def przyjmij(self, interaction: discord.Interaction, button: discord.ui.Button):
+@discord.ui.button(label="✅ Przyjmij Ticket", style=discord.ButtonStyle.green, custom_id="przyjmij_ticket") 
+async def przyjmij(self, interaction: discord.Interaction, button: discord.ui.Button):
         # tylko admin może przyjąć - jak chcesz żeby każdy mógł, usuń te 3 linijki
         if not interaction.user.guild_permissions.manage_messages:
             await interaction.response.send_message("Tylko administracja może przyjąć ticket!", ephemeral=True)
