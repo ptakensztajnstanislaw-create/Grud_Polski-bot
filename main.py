@@ -22,9 +22,9 @@ intents.members = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)        
         
-class TicketModal(discord.ui.Modal, title="Opisz sytuacje"):
-opis = discord.ui.TextInput(label="Opisz swoja sytuacje", style=discord.TextStyle.paragraph, placeholder="Napisz co sie stalo, jak najdokladniej...", required=True, max_length=1000)
-async def on_submit(self, interaction: discord.Interaction):
+class TicketModal(discord.ui.Modal, title="Opisz sytuacje"): 
+        opis = discord.ui.TextInput(label="Opisz swoja sytuacje", style=discord.TextStyle.paragraph, placeholder="Napisz co sie stalo, jak najdokladniej...", required=True, max_length=1000)
+        async def on_submit(self, interaction: discord.Interaction):
         kategoria = self.kategoria
         guild = interaction.guild
         overwrites = {
