@@ -22,21 +22,21 @@ intents.members = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)        
         
-class TicketModal(discord.ui.Modal, title="Opisz sytuacje"): 
-        opis = discord.ui.TextInput(label="Opisz swoja sytuacje", style=discord.TextStyle.paragraph, placeholder="Napisz co sie stalo, jak najdokladniej...", required=True, max_length=1000)
-        async def on_submit(self, interaction: discord.Interaction):
+class TicketModal(discord.ui.Modal, title="Opisz sytuacje"):
+    opis = discord.ui.TextInput(label="Opisz sytuacje", style=discord.TextStyle.paragraph, placeholder="Napisz co sie stalo")
+
+    async def on_submit(self, interaction: discord.Interaction):
         kategoria = self.kategoria
         guild = interaction.guild
         overwrites = {
-        guild.default_role: discord.PermissionOverwrite(read_messages=False),
-        interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True),
-        guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)
+            guild.default_role: discord.PermissionOverwrite(view_channel=False),
+            interaction.user: discord.PermissionOverwrite(view_channel=True, send_messages=True),
+            guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True),
         }
         channel = await guild.create_text_channel(name=f"ticket-{interaction.user.name}", overwrites=overwrites)
-        embed = discord.Embed(title="Nowy Ticket", description=f"**Kategoria:** {kategoria}\n**Autor:** {interaction.user.mention}\n\n**Opis:**\n{self.opis.value}", color=discord.Color.blue())
-        await channel.send(f"{interaction.user.mention}", embed=embed, view=TicketControlView())
-        await interaction.response.send_message(f"Ticket utworzony: {channel.mention}", ephemeral=True)
-
+        embed = discord.Embed(title="Nowy ticket", description=self.opis.value)
+        await channel.send(f"{interaction.user.mention}", embed=embed)
+        await interaction.response.send_message("Ticket utworzony!", ephemeral=True)
 class TicketSelect(discord.ui.Select):
     def __init__(self):
         options = [
